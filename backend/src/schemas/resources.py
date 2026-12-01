@@ -37,3 +37,31 @@ def review_view(review):
 
 def audit_view(event):
     return {"actor": event.actor, "action": event.action, "subject": event.subject, "created_at": utc(event.created_at)}
+
+
+def measurement_view(event):
+    return {
+        "id": event.id, "sample_id": event.sample_id, "value": event.value, "kind": event.kind,
+        "note": event.note, "actor": event.actor, "created_at": utc(event.created_at),
+    }
+
+
+def measurement_state_view(sample_id, state):
+    return {
+        "sample_id": sample_id, "value": state["value"],
+        "first_at": utc(state["first_at"]), "updated_at": utc(state["updated_at"]),
+    }
+
+
+def comparison_summary_view(comparison):
+    payload = comparison.payload
+    return {
+        "id": comparison.id, "run_a": comparison.run_a, "run_b": comparison.run_b,
+        "label_a": payload["runs"]["a"]["label"], "label_b": payload["runs"]["b"]["label"],
+        "mae": payload["mae"], "leader": payload["leader"], "counts": payload["counts"],
+        "actor": comparison.actor, "created_at": utc(comparison.created_at),
+    }
+
+
+def comparison_view(comparison):
+    return {**comparison_summary_view(comparison), "payload": comparison.payload}
